@@ -157,7 +157,7 @@ IESQ5qlVWrFZk7+8idVJ69RpQ6QJv+eBNrlRPBvYveH+HEaPks2kZgBQKbmvr1dF7REpLf6c9i3962Hm
     // Example:
     // github.com/owner/repo/raw/refs/heads/main/Pack.zip
     // -> raw.githubusercontent.com/owner/repo/refs/heads/main/Pack.zip
-    var githubRawMatch = /^https:\\/\\/github\\.com\\/([^/]+\\/[^/]+)\\/raw\\/(.*)$/i.exec(url);
+    var githubRawMatch = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/raw\/(.*)$/i.exec(url);
     if (githubRawMatch) {
       var directRawURL = "https://raw.githubusercontent.com/" + githubRawMatch[1] + "/" + githubRawMatch[2];
       if (typeof input === "string") {
