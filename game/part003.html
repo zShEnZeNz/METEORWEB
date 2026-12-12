@@ -157,17 +157,23 @@ IESQ5qlVWrFZk7+8idVJ69RpQ6QJv+eBNrlRPBvYveH+HEaPks2kZgBQKbmvr1dF7REpLf6c9i3962Hm
     // Example:
     // github.com/owner/repo/raw/refs/heads/main/Pack.zip
     // -> raw.githubusercontent.com/owner/repo/refs/heads/main/Pack.zip
-    var githubRawMatch = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/raw\/(.*)$/i.exec(url);
-    if (githubRawMatch) {
-      var directRawURL = "https://raw.githubusercontent.com/" + githubRawMatch[1] + "/" + githubRawMatch[2];
-      if (typeof input === "string") {
-        input = directRawURL;
-      } else if (typeof Request === "function" && input instanceof Request) {
-        input = new Request(directRawURL, input);
-      } else {
-        input = directRawURL;
+    var githubRawPrefix = "https://github.com/";
+    var githubRawPos = url.toLowerCase().indexOf(githubRawPrefix);
+    if (githubRawPos === 0) {
+      var githubPath = url.slice(githubRawPrefix.length);
+      var rawMarker = "/raw/";
+      var rawPos = githubPath.indexOf(rawMarker);
+      if (rawPos > 0) {
+        var directRawURL = "https://raw.githubusercontent.com/" + githubPath.slice(0, rawPos) + "/" + githubPath.slice(rawPos + rawMarker.length);
+        if (typeof input === "string") {
+          input = directRawURL;
+        } else if (typeof Request === "function" && input instanceof Request) {
+          input = new Request(directRawURL, input);
+        } else {
+          input = directRawURL;
+        }
+        url = directRawURL;
       }
-      url = directRawURL;
     }
 
     if (url.indexOf(inlinePayloadPrefix) === 0) {
