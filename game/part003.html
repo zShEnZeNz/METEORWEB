@@ -151,6 +151,25 @@ IESQ5qlVWrFZk7+8idVJ69RpQ6QJv+eBNrlRPBvYveH+HEaPks2kZgBQKbmvr1dF7REpLf6c9i3962Hm
 
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || String(input);
+
+    // GitHub's /raw/ URL may redirect through a response that does not expose
+    // a valid CORS header. Use the raw-content host directly for browser fetches.
+    // Example:
+    // github.com/owner/repo/raw/refs/heads/main/Pack.zip
+    // -> raw.githubusercontent.com/owner/repo/refs/heads/main/Pack.zip
+    var githubRawMatch = /^https:\\/\\/github\\.com\\/([^/]+\\/[^/]+)\\/raw\\/(.*)$/i.exec(url);
+    if (githubRawMatch) {
+      var directRawURL = "https://raw.githubusercontent.com/" + githubRawMatch[1] + "/" + githubRawMatch[2];
+      if (typeof input === "string") {
+        input = directRawURL;
+      } else if (typeof Request === "function" && input instanceof Request) {
+        input = new Request(directRawURL, input);
+      } else {
+        input = directRawURL;
+      }
+      url = directRawURL;
+    }
+
     if (url.indexOf(inlinePayloadPrefix) === 0) {
       var name = url.slice(inlinePayloadPrefix.length).split(/[?#]/)[0];
       var id = payloadIds[name];
